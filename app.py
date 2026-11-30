@@ -1,44 +1,78 @@
 from flask import Flask, request, abort, render_template, redirect, url_for, jsonify
 
-from games import library
+from models import db, Game as GameRow, Rule
+from games import GameLibrary, SAMPLE_GAMES
 
 app = Flask(__name__)
 app.json.ensure_ascii = False  # show Icelandic letters properly
 
+# --- Database setup (SQLite + Flask-SQLAlchemy) ---
+# The database file is made in the instance/ folder (it is in .gitignore)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///cardgames.db"
+db.init_app(app)
 
-@app.route("/")
-def index():
-    # The home page our HTML/CSS teammates made
-    return render_template("base.html")
+def add_sample_games():
+    """Copy the starting games from games.py into the database."""
+    for game in SAMPLE_GAMES:
+        row = GameRow(id=game.id, name=game.name, game_type="kortaspil",
+                      min_players=game.min_players, max_players=game.max_players,
+                      minutes=game.minutes, category=game.category)
+        for number, text in enumerate(game.rules, start=1):
+            row.rules.append(Rule(step_number=number, text=text))
+        db.session.add(row)
+    db.session.commit()
 
+with app.app_context():
+    db.create_all()  # makes the tables if they don't exist yet
+    if GameRow.query.count() == 0:
+        add_sample_games()
 
-@app.route("/leit")
-def search():
-    # Example: /leit?q=kan&players=3&time=20
-    # Returns JSON until the HTML team makes templates/leit.html
+def get_library():
+    """Load the games fresh from the database, so new games show up right away."""
+    return GameLibrary.from_database()
+
+def search_from_url(library):
+    """Read the search and filters from the URL, e.g. ?q=kan&players=3&time=20&flokkur=Einspil"""
     text = request.args.get("q", "")
     players = request.args.get("players", type=int)
     max_minutes = request.args.get("time", type=int)
-    games = library.search(text, players, max_minutes)
-    return jsonify([game.to_dict() for game in games])
+    category = request.args.get("flokkur")
+    return library.search(text, players, max_minutes, category)
 
+# --- Pages (HTML) ---
+@app.route("/")
+def index():
+    # Home page: search bar, category cards, player cards and the matching games
+    library = get_library()
+    games = search_from_url(library)
+    return render_template("index.html", categories=library.categories(), games=games)
 
 @app.route("/spil/<int:game_id>")
 def game_page(game_id):
-    # Example: /spil/1 shows the game with id 1
-    # Returns JSON until the HTML team makes templates/spil.html
-    found = library.get(game_id)
+    # Example: /spil/1 shows the game with id 1 and its rules
+    found = get_library().get(game_id)
     if found is None:
         abort(404)
-    return jsonify(found.to_dict())
-
+    return render_template("spil.html", game=found)
 
 @app.route("/handahof")
 def random_game():
     # Picks a random game and sends the user to its page
-    picked = library.random_game()
+    picked = get_library().random_game()
     return redirect(url_for("game_page", game_id=picked.id))
 
+# --- JSON (for testing, or if someone wants the raw data) ---
+@app.route("/leit")
+def search():
+    # Example: /leit?q=kan&players=3&time=20&flokkur=Fjölskylduspil
+    games = search_from_url(get_library())
+    return jsonify([game.to_dict() for game in games])
+
+@app.route("/flokkar")
+def categories():
+    # Lists all categories
+    return jsonify(get_library().categories())
 
 if __name__ == "__main__":
     app.run(debug=True)
+ 
