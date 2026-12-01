@@ -3,6 +3,8 @@ from flask import Flask, request, abort, render_template, redirect, url_for, jso
 from models import db, Game as GameRow, Rule
 from games import GameLibrary, SAMPLE_GAMES
 
+import random
+
 app = Flask(__name__)
 app.json.ensure_ascii = False  # show Icelandic letters properly
 
@@ -56,6 +58,9 @@ def search():
     # Results page. Example: /leit?q=kan&players=3&time=20&flokkur=Fjölskylduspil
     # With nothing in the URL it shows all the games
     games = search_from_url(get_library())
+    if request.args.get("blanda"):
+        # The Shuffle button adds ?blanda=1, which puts the games in a random order
+        random.shuffle(games)
     return render_template("leit.html", games=games)
 
 

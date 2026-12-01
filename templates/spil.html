@@ -3,8 +3,9 @@
   <head>
     <!--Import Google Icon Font-->
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <!--Import materialize.css-->
+    <!--Import materialize.css (not changed) and then our own style.css on top-->
     <link type="text/css" rel="stylesheet" href="{{ url_for('static', filename='css/materialize.min.css') }}" media="screen,projection"/>
+    <link type="text/css" rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
 
     <!--Let browser know website is optimized for mobile-->
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -14,42 +15,35 @@
 
   <body>
     <!-- Game page. app.py (game_page route) sends one game from the database as "game" -->
+    <div class="app">
 
-    <nav>
-      <div class="nav-wrapper red darken-2">
-        <div class="container">
-          <a href="{{ url_for('index') }}" class="brand-logo">Spilasida</a>
-          <ul id="nav-mobile" class="right hide-on-med-and-down">
-            <li><a href="{{ url_for('search') }}">All games</a></li>
-            <li><a href="{{ url_for('random_game') }}">Random game</a></li>
-          </ul>
-        </div>
+      <!-- Back: goes to the previous page (results), or to the results page if there is none -->
+      <div class="topbar">
+        <a href="{{ request.referrer or url_for('search') }}" class="back-link"><i class="material-icons">chevron_left</i>Back</a>
       </div>
-    </nav>
 
-    <div class="container">
-      <h2 class="red-text">{{ game.name }}</h2>
+      <h1 class="game-title">{{ game.name }}</h1>
 
       <!-- Facts about the game -->
-      <p>
-        <b>Players:</b> {{ game.min_players }}–{{ game.max_players }}
-        · <b>Time:</b> {{ game.minutes }} min
-        · <b>Category:</b>
+      <p class="facts">
+        {{ game.min_players }}–{{ game.max_players }} players · {{ game.minutes }} min ·
         <a href="{{ url_for('search', flokkur=game.category) }}">{{ game.category }}</a>
       </p>
 
-      <!-- The rules, one step per line, numbered 1, 2, 3... -->
-      <h4>Rules</h4>
-      <ol class="collection">
-        {% for step in game.rules %}
-        <li class="collection-item">{{ step }}</li>
-        {% endfor %}
-      </ol>
+      <!-- The rules, numbered 1, 2, 3... -->
+      <div class="panel">
+        <h5 class="section-title" style="margin-top: 12px;">Rules</h5>
+        <ol class="rules-list">
+          {% for step in game.rules %}
+          <li>{{ step }}</li>
+          {% endfor %}
+        </ol>
+      </div>
 
-      <p>
-        <a href="{{ url_for('search') }}" class="btn red darken-2">Back to all games</a>
-        <a href="{{ url_for('random_game') }}" class="btn-flat">Another random game</a>
-      </p>
+      <div class="center-row" style="margin-top: 24px;">
+        <a href="{{ url_for('random_game') }}" class="btn btn-pill">Another random game</a>
+      </div>
+
     </div>
 
     <!--JavaScript at end of body for optimized loading-->

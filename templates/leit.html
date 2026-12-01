@@ -3,75 +3,58 @@
   <head>
     <!--Import Google Icon Font-->
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <!--Import materialize.css-->
+    <!--Import materialize.css (not changed) and then our own style.css on top-->
     <link type="text/css" rel="stylesheet" href="{{ url_for('static', filename='css/materialize.min.css') }}" media="screen,projection"/>
+    <link type="text/css" rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
 
     <!--Let browser know website is optimized for mobile-->
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 
-    <title>Games - Spilasida</title>
+    <title>Results - Spilasida</title>
   </head>
 
   <body>
     <!-- Results page. app.py (search route) sends the matching games from the database as "games" -->
+    <div class="app">
 
-    <nav>
-      <div class="nav-wrapper red darken-2">
-        <div class="container">
-          <a href="{{ url_for('index') }}" class="brand-logo">Spilasida</a>
-          <ul id="nav-mobile" class="right hide-on-med-and-down">
-            <li><a href="{{ url_for('search') }}">All games</a></li>
-            <li><a href="{{ url_for('random_game') }}">Random game</a></li>
-          </ul>
-        </div>
+      <!-- Back button: goes back to the home page with categories and filters -->
+      <div class="topbar">
+        <a href="{{ url_for('index') }}" class="back-link"><i class="material-icons">chevron_left</i>Back</a>
       </div>
-    </nav>
 
-    <div class="container">
-        <!-- Back button: goes back to the home page with the search and categories -->
-      <p>
-        <a href="{{ url_for('index') }}" class="btn-flat"><i class="material-icons left">arrow_back</i>Back</a>
-      </p>
+      <div class="results-head">
+        <h4>Results ({{ games|length }})</h4>
+        <!-- Shuffle: same search again, but the games come in a new random order -->
+        <a href="{{ url_for('search', **dict(request.args, blanda=1)) }}" class="btn btn-pill btn-pill-outline small">
+          <i class="material-icons left" style="margin-right: 4px;">autorenew</i>Shuffle
+        </a>
+      </div>
 
-      <!-- Search bar again, so you can change the search. It keeps what you typed -->
-      <form action="{{ url_for('search') }}" method="get">
-        <div class="row">
-          <div class="input-field col s12 m6">
-            <input id="q" name="q" type="text" value="{{ request.args.get('q', '') }}">
-            <label for="q" class="active">Search for a game</label>
-          </div>
-          <div class="input-field col s6 m2">
-            <input id="players" name="players" type="number" min="1" value="{{ request.args.get('players', '') }}">
-            <label for="players" class="active">Players</label>
-          </div>
-          <div class="input-field col s6 m2">
-            <input id="time" name="time" type="number" min="1" value="{{ request.args.get('time', '') }}">
-            <label for="time" class="active">Max minutes</label>
-          </div>
-          <div class="input-field col s12 m2">
-            <button class="btn red darken-2" type="submit">Search</button>
-          </div>
-        </div>
-      </form>
-
+      <!-- Shows which category was picked, with a link to remove it -->
       {% if request.args.get('flokkur') %}
-      <p>Category: <b>{{ request.args.get('flokkur') }}</b> · <a href="{{ url_for('search') }}">Show all games</a></p>
+      <span class="chip-filter">
+        {{ request.args.get('flokkur') }}
+        <a href="{{ url_for('search') }}">✕</a>
+      </span>
       {% endif %}
 
-      <!-- Results: the games that match the search and filters -->
-      <h2 class="red-text">Games ({{ games|length }})</h2>
-      <div class="collection">
+      <!-- One card for each game, 2 per row -->
+      <div class="game-grid">
         {% for game in games %}
-        <a href="{{ url_for('game_page', game_id=game.id) }}" class="collection-item">
-          <b>{{ game.name }}</b>
-          <span class="grey-text">
-            · {{ game.min_players }}–{{ game.max_players }} players · {{ game.minutes }} min · {{ game.category }}
-          </span>
+        <a href="{{ url_for('game_page', game_id=game.id) }}" class="game-tile">
+          <div class="name">{{ game.name }}</div>
+          <div class="info">
+            {{ game.min_players }}–{{ game.max_players }} players<br>
+            {{ game.minutes }} min<br>
+            {{ game.category }}
+          </div>
         </a>
-        {% else %}
-        <p class="collection-item">No games found.</p>
         {% endfor %}
       </div>
+
+      {% if not games %}
+      <p>No games found. <a href="{{ url_for('index') }}">Try other filters</a></p>
+      {% endif %}
 
     </div>
 
