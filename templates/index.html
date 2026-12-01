@@ -13,14 +13,14 @@
   </head>
 
   <body>
-    <!-- Home page. The games come from the database through app.py (index route) -->
+    <!-- Home page. Search and the cards open the results page (leit.html) -->
 
     <nav>
       <div class="nav-wrapper red darken-2">
         <div class="container">
           <a href="{{ url_for('index') }}" class="brand-logo">Spilasida</a>
           <ul id="nav-mobile" class="right hide-on-med-and-down">
-            <li><a href="{{ url_for('index') }}">All games</a></li>
+            <li><a href="{{ url_for('search') }}">All games</a></li>
             <li><a href="{{ url_for('random_game') }}">Random game</a></li>
           </ul>
         </div>
@@ -29,8 +29,8 @@
 
     <div class="container">
 
-      <!-- Search bar: sends ?q=... back to this same page -->
-      <form action="{{ url_for('index') }}" method="get">
+      <!-- Search bar: opens the results page /leit?q=... -->
+      <form action="{{ url_for('search') }}" method="get">
         <div class="row">
           <div class="input-field col s12 m6">
             <input id="q" name="q" type="text" value="{{ request.args.get('q', '') }}">
@@ -50,47 +50,17 @@
         </div>
       </form>
 
-      <!-- Categories: one card for each category from games.py -->
+      <!-- Categories: one card for each category in the database. Clicking opens /leit?flokkur=... -->
       <h2 class="red-text">Categories</h2>
       <div class="row">
         {% for category in categories %}
         <div class="col s12 m4">
-          <a href="{{ url_for('index', flokkur=category) }}">
+          <a href="{{ url_for('search', flokkur=category) }}">
             <div class="card-panel hoverable">
               <h5 class="truncate section center-align">{{ category }}</h5>
             </div>
           </a>
         </div>
-        {% endfor %}
-      </div>
-
-      <!-- Players: each card shows games for that many players -->
-      <h2 class="red-text">Players</h2>
-      <div class="divider"></div>
-      <div class="row">
-        {% for number in [1, 2, 3, 4] %}
-        <div class="col s6 m3">
-          <a href="{{ url_for('index', players=number) }}">
-            <div class="card-panel hoverable">
-              <h5 class="truncate section center-align">{{ number }} {{ "player" if number == 1 else "players" }}</h5>
-            </div>
-          </a>
-        </div>
-        {% endfor %}
-      </div>
-
-      <!-- Results: the games that match the search and filters -->
-      <h2 class="red-text">Games ({{ games|length }})</h2>
-      <div class="collection">
-        {% for game in games %}
-        <a href="{{ url_for('game_page', game_id=game.id) }}" class="collection-item">
-          <b>{{ game.name }}</b>
-          <span class="grey-text">
-            · {{ game.min_players }}–{{ game.max_players }} players · {{ game.minutes }} min · {{ game.category }}
-          </span>
-        </a>
-        {% else %}
-        <p class="collection-item">No games found.</p>
         {% endfor %}
       </div>
 
