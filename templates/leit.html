@@ -28,6 +28,10 @@
     </nav>
 
     <div class="container">
+        <!-- Back button: goes back to the home page with the search and categories -->
+      <p>
+        <a href="{{ url_for('index') }}" class="btn-flat"><i class="material-icons left">arrow_back</i>Back</a>
+      </p>
 
       <!-- Search bar again, so you can change the search. It keeps what you typed -->
       <form action="{{ url_for('search') }}" method="get">
