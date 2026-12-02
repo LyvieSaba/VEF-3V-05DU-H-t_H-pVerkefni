@@ -87,7 +87,15 @@ SAMPLE_GAMES = [
         "Áttan má fara á allt og þá velur þú nýja sort.",
         "Segðu „Ólsen“ þegar þú átt eitt spil eftir og „Ólsen ólsen“ þegar þú klárar.",
     ], "Fjölskylduspil"),
-    Game(2, "Kani", 2, 4, 10, ["Reglur koma síðar."], "Fjölskylduspil"),
+    Game(2, "Kani", 2, 4, 15, [
+        "Leikmenn sitja ská við hvorn annan. Ekki stokka of mikið.",
+        "Ás er hæsta spilið, svo kóngur, drottning, gosi o.s.frv.",
+        "Áður en spilað er segja leikmenn hversu margar umferðir þeir ætla að vinna. 13 kallast Kani.",
+        "Solo Kani þýðir að þú spilar einn og tap kostar -100 stig.",
+        "Ef einhver leggur út sort sem þú átt verður þú að spila hana.",
+        "Ef einhver leggur út tromp verður þú að leggja út tromp ef þú átt.",
+        "Að tapa venjulegum Kana gefur -50 stig. Sigurvegarar fá stig jafnt fjölda umferða sem þeir unnu.",
+    ], "Fjölskylduspil"),
     Game(3, "Rommí", 2, 6, 45, [
         "Hver leikmaður fær 7 spil (10 ef þið eruð bara 2).",
         "Eitt spil fer upp í loft í kastbunka, restin er dráttarbunki.",
@@ -106,11 +114,11 @@ SAMPLE_GAMES = [
         "Þegar þú kemst ekki lengra, dragðu spil úr bunkanum.",
     ], "Einspil"),
     Game(5, "Svarti Pétur", 2, 6, 15, [
-        "Takið eina laufadrottningu úr stokknum. Spaðadrottningin er Svarti Pétur.",
-        "Gefið öll spilin. Leggið niður öll pör sem þið eigið.",
-        "Í hverri umferð dregur þú eitt spil af hendi leikmannsins við hliðina á þér, án þess að sjá það.",
+        "Svartipétur er svarti jokerinn.",
+        "Leikmenn fá jafn mörg spil. Leggið niður öll pör sem þið eigið.",
+        "Til skiptis dregur leikmaður eitt spil frá næsta leikmanni.",
         "Ef þú færð par leggur þú það niður.",
-        "Sá sem situr uppi með Svarta Pétur í lokin tapar.",
+        "Sá sem situr eftir með Svartipétur tapar.",
     ], "Fjölskylduspil"),
     Game(6, "Veiðimaður", 2, 6, 15, [
         "Hver leikmaður fær 5 spil (7 ef þið eruð bara 2). Restin er bunki í miðjunni.",
@@ -128,6 +136,3 @@ SAMPLE_GAMES = [
         "Sá sem eignast öll spilin vinnur.",
     ], "Fjölskylduspil"),
 ]
-
-# Used by the tests (they don't need a database)
-library = GameLibrary(SAMPLE_GAMES)
