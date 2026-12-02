@@ -13,6 +13,16 @@ SQLite er mælt með í námskeiðinu fyrir einfaldar gagnagrunnstengdar veflaus
 - **Move** – skrá yfir hreyfingar í leik
 
 ## Hvernig á að keyra
-```bash
+bash
+## Núverandi módel
+- **Game**: Geymir upplýsingar um leiki (nafn, fjölda leikmanna, tíma, reglur, flokk).
+- Reglurnar eru geymdar sem listi af skrefum.
+
+## API leiðir
+- `/api/games` — skilar öllum leikjum
+- `/api/games/<id>` — skilar einum leik með reglum
+- `/leit` — leitar í leikjum
+- `/flokkar` — skilar öllum flokkum
+```
 pip install -r requirements.txt
 python app.py
