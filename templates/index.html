@@ -5,6 +5,7 @@
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <!--Import materialize.css-->
     <link type="text/css" rel="stylesheet" href="{{ url_for('static', filename='css/materialize.min.css') }}" media="screen,projection"/>
+    <link type="text/css" rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
 
     <!--Let browser know website is optimized for mobile-->
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -13,86 +14,47 @@
   </head>
 
   <body>
-    <!-- Home page. The games come from the database through app.py (index route) -->
+    <!-- Home page (Home + Filters from the wireflow in one page) -->
+    <div class="app">
 
-    <nav>
-      <div class="nav-wrapper red darken-2">
-        <div class="container">
-          <a href="{{ url_for('index') }}" class="brand-logo">Spilasida</a>
-          <ul id="nav-mobile" class="right hide-on-med-and-down">
-            <li><a href="{{ url_for('index') }}">All games</a></li>
-            <li><a href="{{ url_for('random_game') }}">Random game</a></li>
-          </ul>
-        </div>
+      <div class="topbar">
+        <span class="logo">Spilasida</span>
       </div>
-    </nav>
 
-    <div class="container">
-
-      <!-- Search bar: sends ?q=... back to this same page -->
-      <form action="{{ url_for('index') }}" method="get">
-        <div class="row">
-          <div class="input-field col s12 m6">
-            <input id="q" name="q" type="text" value="{{ request.args.get('q', '') }}">
-            <label for="q" class="active">Search for a game</label>
-          </div>
-          <div class="input-field col s6 m2">
-            <input id="players" name="players" type="number" min="1" value="{{ request.args.get('players', '') }}">
-            <label for="players" class="active">Players</label>
-          </div>
-          <div class="input-field col s6 m2">
-            <input id="time" name="time" type="number" min="1" value="{{ request.args.get('time', '') }}">
-            <label for="time" class="active">Max minutes</label>
-          </div>
-          <div class="input-field col s12 m2">
-            <button class="btn red darken-2" type="submit">Search</button>
-          </div>
-        </div>
-      </form>
-
-      <!-- Categories: one card for each category from games.py -->
-      <h2 class="red-text">Categories</h2>
-      <div class="row">
+      <!-- Categories: one playing card for each category in the database -->
+      <h5 class="section-title">Categories</h5>
+      <div class="card-fan">
         {% for category in categories %}
-        <div class="col s12 m4">
-          <a href="{{ url_for('index', flokkur=category) }}">
-            <div class="card-panel hoverable">
-              <h5 class="truncate section center-align">{{ category }}</h5>
-            </div>
-          </a>
-        </div>
-        {% endfor %}
-      </div>
-
-      <!-- Players: each card shows games for that many players -->
-      <h2 class="red-text">Players</h2>
-      <div class="divider"></div>
-      <div class="row">
-        {% for number in [1, 2, 3, 4] %}
-        <div class="col s6 m3">
-          <a href="{{ url_for('index', players=number) }}">
-            <div class="card-panel hoverable">
-              <h5 class="truncate section center-align">{{ number }} {{ "player" if number == 1 else "players" }}</h5>
-            </div>
-          </a>
-        </div>
-        {% endfor %}
-      </div>
-
-      <!-- Results: the games that match the search and filters -->
-      <h2 class="red-text">Games ({{ games|length }})</h2>
-      <div class="collection">
-        {% for game in games %}
-        <a href="{{ url_for('game_page', game_id=game.id) }}" class="collection-item">
-          <b>{{ game.name }}</b>
-          <span class="grey-text">
-            · {{ game.min_players }}–{{ game.max_players }} players · {{ game.minutes }} min · {{ game.category }}
-          </span>
+        <a href="{{ url_for('search', flokkur=category) }}">
+          <div class="play-card">{{ category }}</div>
         </a>
-        {% else %}
-        <p class="collection-item">No games found.</p>
         {% endfor %}
       </div>
+
+      <!-- Random: opens one random game -->
+      <div class="center-row">
+        <a href="{{ url_for('random_game') }}" class="btn btn-pill">Random</a>
+      </div>
+
+      <!-- Filters: sends the choices to the results page /leit -->
+      <h5 class="section-title">Filters</h5>
+      <form action="{{ url_for('search') }}" method="get" class="panel">
+        <div class="input-field">
+          <input id="q" name="q" type="text">
+          <label for="q">Game name (optional)</label>
+        </div>
+        <div class="two-cols">
+          <div class="input-field">
+            <input id="players" name="players" type="number" min="1">
+            <label for="players">Players</label>
+          </div>
+          <div class="input-field">
+            <input id="time" name="time" type="number" min="1">
+            <label for="time">Max minutes</label>
+          </div>
+        </div>
+        <button class="btn btn-pill full-width" type="submit">Search</button>
+      </form>
 
     </div>
 

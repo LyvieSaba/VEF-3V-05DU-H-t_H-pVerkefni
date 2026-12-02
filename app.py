@@ -3,6 +3,8 @@ from flask import Flask, request, abort, render_template, redirect, url_for, jso
 from models import db, Game as GameRow, Rule
 from games import GameLibrary, SAMPLE_GAMES
 
+import random
+
 app = Flask(__name__)
 app.json.ensure_ascii = False  # show Icelandic letters properly
 
@@ -10,6 +12,7 @@ app.json.ensure_ascii = False  # show Icelandic letters properly
 # The database file is made in the instance/ folder (it is in .gitignore)
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///cardgames.db"
 db.init_app(app)
+
 
 def add_sample_games():
     """Copy the starting games from games.py into the database."""
@@ -22,14 +25,17 @@ def add_sample_games():
         db.session.add(row)
     db.session.commit()
 
+
 with app.app_context():
     db.create_all()  # makes the tables if they don't exist yet
     if GameRow.query.count() == 0:
         add_sample_games()
 
+
 def get_library():
     """Load the games fresh from the database, so new games show up right away."""
     return GameLibrary.from_database()
+
 
 def search_from_url(library):
     """Read the search and filters from the URL, e.g. ?q=kan&players=3&time=20&flokkur=Einspil"""
@@ -39,13 +45,24 @@ def search_from_url(library):
     category = request.args.get("flokkur")
     return library.search(text, players, max_minutes, category)
 
+
 # --- Pages (HTML) ---
 @app.route("/")
 def index():
-    # Home page: search bar, category cards, player cards and the matching games
-    library = get_library()
-    games = search_from_url(library)
-    return render_template("index.html", categories=library.categories(), games=games)
+    # Home page: search bar and category cards
+    return render_template("index.html", categories=get_library().categories())
+
+
+@app.route("/leit")
+def search():
+    # Results page. Example: /leit?q=kan&players=3&time=20&flokkur=Fjölskylduspil
+    # With nothing in the URL it shows all the games
+    games = search_from_url(get_library())
+    if request.args.get("blanda"):
+        # The Shuffle button adds ?blanda=1, which puts the games in a random order
+        random.shuffle(games)
+    return render_template("leit.html", games=games)
+
 
 @app.route("/spil/<int:game_id>")
 def game_page(game_id):
@@ -55,24 +72,28 @@ def game_page(game_id):
         abort(404)
     return render_template("spil.html", game=found)
 
+
 @app.route("/handahof")
 def random_game():
     # Picks a random game and sends the user to its page
     picked = get_library().random_game()
     return redirect(url_for("game_page", game_id=picked.id))
 
-# --- JSON (for testing, or if someone wants the raw data) ---
-@app.route("/leit")
-def search():
-    # Example: /leit?q=kan&players=3&time=20&flokkur=Fjölskylduspil
+
+# --- JSON API (for testing, or if someone wants the raw data) ---
+@app.route("/api/leit")
+def api_search():
+    # Same as /leit but returns JSON, e.g. /api/leit?flokkur=Einspil
     games = search_from_url(get_library())
     return jsonify([game.to_dict() for game in games])
 
-@app.route("/flokkar")
-def categories():
-    # Lists all categories
+
+@app.route("/api/flokkar")
+def api_categories():
+    # Lists all categories as JSON
     return jsonify(get_library().categories())
 
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, host="0.0.0.0")
  
