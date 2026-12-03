@@ -203,3 +203,33 @@ h5.section-title {
   margin: 8px 0;
   line-height: 1.5;
 }
+
+/* --- Extra filters on the home page --- */
+.filter-label {
+  font-weight: 700;
+  color: #444;
+  margin: 20px 0 6px;
+}
+.panel .input-field.no-top {
+  margin-top: 0;
+}
+.panel select.browser-default {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  height: 42px;
+  padding: 0 8px;
+  background: #fff;
+}
+.radio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.radio-row [type="radio"] + span {
+  color: #222;
+  padding-left: 28px;
+}
+[type="radio"]:checked + span:after {
+  background-color: #222;
+  border-color: #222;
+}
