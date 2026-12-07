@@ -101,6 +101,11 @@ def random_game():
     nr = len(session["rolled"]) - 1
     return redirect(url_for("game_page", game_id=picked.id, nr=nr))
 
+# --- Error pages ---
+@app.errorhandler(404)
+def page_not_found(error):
+    # Shown for every page or game that doesn't exist, e.g. /spil/999
+    return render_template("404.html"), 404
 
 # --- JSON API (for testing, or if someone wants the raw data) ---
 @app.route("/api/leit")
