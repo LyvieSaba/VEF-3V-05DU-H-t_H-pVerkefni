@@ -1,4 +1,5 @@
 from flask import Flask, request, abort, render_template, redirect, url_for, jsonify
+from datetime import datetime
 
 from models import db, Game as GameRow, Rule
 from games import GameLibrary, SAMPLE_GAMES
@@ -75,12 +76,12 @@ def game_page(game_id):
 
 @app.route("/handahof")
 def random_game():
-    # Picks a random game and sends the user to its page
+    
     picked = get_library().random_game()
     return redirect(url_for("game_page", game_id=picked.id))
 
 
-# --- JSON API (for testing, or if someone wants the raw data) ---
+# --- JSON API (fyrir testing, eða ef einhver vantar raw data) ---
 @app.route("/api/leit")
 def api_search():
     # Same as /leit but returns JSON, e.g. /api/leit?flokkur=Einspil
@@ -90,10 +91,23 @@ def api_search():
 
 @app.route("/api/flokkar")
 def api_categories():
-    # Lists all categories as JSON
+    # Lists alla catergories
     return jsonify(get_library().categories())
+
+
+@app.route("/api/stats")
+def stats():
+    return jsonify({
+        "total_games": GameRow.query.count(),
+        "categories": len(set(g.category for g in GameRow.query.all())),
+        "last_updated": datetime.utcnow().isoformat()
+    })
+
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not found", "message": "The requested resource does not exist"}), 404
 
 
 if __name__ == "__main__":
     app.run(debug=True, host="0.0.0.0")
- 
