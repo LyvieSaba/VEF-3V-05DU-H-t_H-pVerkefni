@@ -1,5 +1,9 @@
+<<<<<<< HEAD
 from flask import Flask, request, abort, render_template, redirect, url_for, jsonify
 from datetime import datetime
+=======
+from flask import Flask, request, abort, render_template, redirect, url_for, jsonify, session
+>>>>>>> 885ce754b05f07a76d801acca970932a0e6d494b
 
 from models import db, Game as GameRow, Rule
 from games import GameLibrary, SAMPLE_GAMES
@@ -8,6 +12,7 @@ import random
 
 app = Flask(__name__)
 app.json.ensure_ascii = False  # show Icelandic letters properly
+app.secret_key = "spilasida-skolaverkefni"
 
 # --- Database setup (SQLite + Flask-SQLAlchemy) ---
 # The database file is made in the instance/ folder (it is in .gitignore)
@@ -20,7 +25,8 @@ def add_sample_games():
     for game in SAMPLE_GAMES:
         row = GameRow(id=game.id, name=game.name, game_type="kortaspil",
                       min_players=game.min_players, max_players=game.max_players,
-                      minutes=game.minutes, category=game.category)
+                      minutes=game.minutes, category=game.category,
+                      difficulty=game.difficulty, min_age=game.min_age)
         for number, text in enumerate(game.rules, start=1):
             row.rules.append(Rule(step_number=number, text=text))
         db.session.add(row)
@@ -39,12 +45,19 @@ def get_library():
 
 
 def search_from_url(library):
-    """Read the search and filters from the URL, e.g. ?q=kan&players=3&time=20&flokkur=Einspil"""
-    text = request.args.get("q", "")
-    players = request.args.get("players", type=int)
-    max_minutes = request.args.get("time", type=int)
-    category = request.args.get("flokkur")
-    return library.search(text, players, max_minutes, category)
+    """Read the search and filters from the URL and return the matching games.
+    Example: /leit?q=kan&players=3&min_time=10&time=30&flokkur=Einspil&erfidleiki=1&aldur=8&rada=stutt
+    Empty boxes in the form are ignored."""
+    return library.search(
+        text=request.args.get("q", ""),
+        players=request.args.get("players", type=int),           # number of players
+        min_minutes=request.args.get("min_time", type=int),      # playtime from
+        max_minutes=request.args.get("time", type=int),          # playtime to
+        category=request.args.get("flokkur"),                    # category name
+        difficulty=request.args.get("erfidleiki", type=int),     # 1 easy, 2 medium, 3 hard
+        age=request.args.get("aldur", type=int),                 # age of the youngest player
+        sort_by=request.args.get("rada"),                        # nafn, stutt, langt, audvelt
+    )
 
 
 # --- Pages (HTML) ---
@@ -71,14 +84,33 @@ def game_page(game_id):
     found = get_library().get(game_id)
     if found is None:
         abort(404)
-    return render_template("spil.html", game=found)
+
+    # If the game came from Random, the URL has ?nr=... (its place in the list of rolled games)
+    rolled = session.get("rolled", [])
+    nr = request.args.get("nr", type=int)
+    if nr is None or not (0 <= nr < len(rolled)) or rolled[nr] != game_id:
+        nr = None  # not from Random, so no Previous/Next buttons
+
+    return render_template("spil.html", game=found, nr=nr, rolled=rolled)
 
 
 @app.route("/handahof")
 def random_game():
+<<<<<<< HEAD
     
     picked = get_library().random_game()
     return redirect(url_for("game_page", game_id=picked.id))
+=======
+    # Picks a random game, remembers it, and sends the user to its page
+    rolled = session.get("rolled", [])
+    last_id = rolled[-1] if rolled else None
+    picked = get_library().random_game(not_id=last_id)
+
+    rolled.append(picked.id)
+    session["rolled"] = rolled[-20:]  # remember the last 20 rolls
+    nr = len(session["rolled"]) - 1
+    return redirect(url_for("game_page", game_id=picked.id, nr=nr))
+>>>>>>> 885ce754b05f07a76d801acca970932a0e6d494b
 
 
 # --- JSON API (fyrir testing, eða ef einhver vantar raw data) ---
@@ -110,4 +142,9 @@ def not_found(e):
 
 
 if __name__ == "__main__":
+<<<<<<< HEAD
     app.run(debug=True, host="0.0.0.0")
+=======
+    app.run(debug=True)
+ 
+>>>>>>> 885ce754b05f07a76d801acca970932a0e6d494b
