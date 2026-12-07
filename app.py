@@ -112,6 +112,11 @@ def random_game():
     return redirect(url_for("game_page", game_id=picked.id, nr=nr))
 >>>>>>> 885ce754b05f07a76d801acca970932a0e6d494b
 
+# --- Error pages ---
+@app.errorhandler(404)
+def page_not_found(error):
+    # Shown for every page or game that doesn't exist, e.g. /spil/999
+    return render_template("404.html"), 404
 
 # --- JSON API (fyrir testing, eða ef einhver vantar raw data) ---
 @app.route("/api/leit")
