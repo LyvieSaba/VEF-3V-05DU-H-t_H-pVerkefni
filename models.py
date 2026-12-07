@@ -16,6 +16,8 @@ class Game(db.Model):
     max_players = db.Column(db.Integer, nullable=False, default=4)
     minutes = db.Column(db.Integer, nullable=False, default=15)
     category = db.Column(db.String(50), nullable=False, default="Annað")
+    difficulty = db.Column(db.Integer, nullable=False, default=1)  # 1 = easy, 2 = medium, 3 = hard
+    min_age = db.Column(db.Integer, nullable=False, default=6)     # youngest age that can play
     rules = db.relationship("Rule", backref="game", order_by="Rule.step_number")
  
 class Rule(db.Model):

@@ -1,64 +1,49 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <!--Import Google Icon Font-->
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <!--Import materialize.css (not changed) and then our own style.css on top-->
-    <link type="text/css" rel="stylesheet" href="{{ url_for('static', filename='css/materialize.min.css') }}" media="screen,projection"/>
-    <link type="text/css" rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+{% extends "layout.html" %}
+{# Results page. app.py (search route) sends the matching games from the database as "games" #}
 
-    <!--Let browser know website is optimized for mobile-->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+{% block title %}Results - Spilasida{% endblock %}
 
-    <title>Results - Spilasida</title>
-  </head>
+{% block content %}
+<div class="app">
 
-  <body>
-    <!-- Results page. app.py (search route) sends the matching games from the database as "games" -->
-    <div class="app">
+  <!-- Back button: goes back to the home page with categories and filters -->
+  <div class="topbar">
+    <a href="{{ url_for('index') }}" class="back-link"><i class="material-icons">chevron_left</i>Back</a>
+  </div>
 
-      <!-- Back button: goes back to the home page with categories and filters -->
-      <div class="topbar">
-        <a href="{{ url_for('index') }}" class="back-link"><i class="material-icons">chevron_left</i>Back</a>
+  <div class="results-head">
+    <h4>Results ({{ games|length }})</h4>
+    <!-- Shuffle: same search again, but the games come in a new random order -->
+    <a href="{{ url_for('search', **dict(request.args, blanda=1)) }}" class="btn btn-pill btn-pill-outline small">
+      <i class="material-icons left" style="margin-right: 4px;">autorenew</i>Shuffle
+    </a>
+  </div>
+
+  <!-- Shows which category was picked, with a link to remove it -->
+  {% if request.args.get('flokkur') %}
+  <span class="chip-filter">
+    {{ request.args.get('flokkur') }}
+    <a href="{{ url_for('search') }}">✕</a>
+  </span>
+  {% endif %}
+
+  <!-- One card for each game, 2 per row -->
+  <div class="game-grid">
+    {% for game in games %}
+    <a href="{{ url_for('game_page', game_id=game.id) }}" class="game-tile">
+      <div class="name">{{ game.name }}</div>
+      <div class="info">
+        {{ game.min_players }}–{{ game.max_players }} players<br>
+        {{ game.minutes }} min · {{ game.difficulty_name() }}<br>
+        {{ game.category }} · {{ game.min_age }}+
       </div>
+    </a>
+    {% endfor %}
+  </div>
 
-      <div class="results-head">
-        <h4>Results ({{ games|length }})</h4>
-        <!-- Shuffle: same search again, but the games come in a new random order -->
-        <a href="{{ url_for('search', **dict(request.args, blanda=1)) }}" class="btn btn-pill btn-pill-outline small">
-          <i class="material-icons left" style="margin-right: 4px;">autorenew</i>Shuffle
-        </a>
-      </div>
+  {% if not games %}
+  <p>No games found. <a href="{{ url_for('index') }}">Try other filters</a></p>
+  {% endif %}
 
-      <!-- Shows which category was picked, with a link to remove it -->
-      {% if request.args.get('flokkur') %}
-      <span class="chip-filter">
-        {{ request.args.get('flokkur') }}
-        <a href="{{ url_for('search') }}">✕</a>
-      </span>
-      {% endif %}
-
-      <!-- One card for each game, 2 per row -->
-      <div class="game-grid">
-        {% for game in games %}
-        <a href="{{ url_for('game_page', game_id=game.id) }}" class="game-tile">
-          <div class="name">{{ game.name }}</div>
-          <div class="info">
-            {{ game.min_players }}–{{ game.max_players }} players<br>
-            {{ game.minutes }} min<br>
-            {{ game.category }}
-          </div>
-        </a>
-        {% endfor %}
-      </div>
-
-      {% if not games %}
-      <p>No games found. <a href="{{ url_for('index') }}">Try other filters</a></p>
-      {% endif %}
-
-    </div>
-
-    <!--JavaScript at end of body for optimized loading-->
-    <script type="text/javascript" src="{{ url_for('static', filename='js/materialize.min.js') }}"></script>
-  </body>
-</html>
+</div>
+{% endblock %}

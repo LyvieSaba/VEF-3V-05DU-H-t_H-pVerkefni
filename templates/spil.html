@@ -1,52 +1,64 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <!--Import Google Icon Font-->
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <!--Import materialize.css (not changed) and then our own style.css on top-->
-    <link type="text/css" rel="stylesheet" href="{{ url_for('static', filename='css/materialize.min.css') }}" media="screen,projection"/>
-    <link type="text/css" rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+{% extends "layout.html" %}
+{# Game page. app.py (game_page route) sends one game from the database as "game" #}
 
-    <!--Let browser know website is optimized for mobile-->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+{% block title %}{{ game.name }} - Spilasida{% endblock %}
 
-    <title>{{ game.name }} - Spilasida</title>
-  </head>
+{% block content %}
+<div class="app">
 
-  <body>
-    <!-- Game page. app.py (game_page route) sends one game from the database as "game" -->
-    <div class="app">
+  <!-- Top bar: Menu always goes to the home page with categories and filters -->
+  <div class="topbar">
+    <a href="{{ url_for('index') }}" class="back-link"><i class="material-icons">chevron_left</i>Menu</a>
+    {% if nr is not none %}
+    <span class="roll-count">Roll {{ nr + 1 }} of {{ rolled|length }}</span>
+    {% endif %}
+  </div>
 
-      <!-- Back: goes to the previous page (results), or to the results page if there is none -->
-      <div class="topbar">
-        <a href="{{ request.referrer or url_for('search') }}" class="back-link"><i class="material-icons">chevron_left</i>Back</a>
-      </div>
+  <h1 class="game-title">{{ game.name }}</h1>
 
-      <h1 class="game-title">{{ game.name }}</h1>
+  <!-- Facts about the game -->
+  <p class="facts">
+    {{ game.min_players }}–{{ game.max_players }} players · {{ game.minutes }} min ·
+    {{ game.difficulty_name() }} · Age {{ game.min_age }}+ ·
+    <a href="{{ url_for('search', flokkur=game.category) }}">{{ game.category }}</a>
+  </p>
 
-      <!-- Facts about the game -->
-      <p class="facts">
-        {{ game.min_players }}–{{ game.max_players }} players · {{ game.minutes }} min ·
-        <a href="{{ url_for('search', flokkur=game.category) }}">{{ game.category }}</a>
-      </p>
+  <!-- The rules, numbered 1, 2, 3... -->
+  <div class="panel">
+    <h5 class="section-title" style="margin-top: 12px;">Rules</h5>
+    <ol class="rules-list">
+      {% for step in game.rules %}
+      <li>{{ step }}</li>
+      {% endfor %}
+    </ol>
+  </div>
 
-      <!-- The rules, numbered 1, 2, 3... -->
-      <div class="panel">
-        <h5 class="section-title" style="margin-top: 12px;">Rules</h5>
-        <ol class="rules-list">
-          {% for step in game.rules %}
-          <li>{{ step }}</li>
-          {% endfor %}
-        </ol>
-      </div>
+  {% if nr is not none %}
+  <!-- Came from Random: move between the games you rolled -->
+  <div class="roll-nav">
+    {% if nr > 0 %}
+    <a href="{{ url_for('game_page', game_id=rolled[nr - 1], nr=nr - 1) }}" class="btn btn-pill btn-pill-outline small">
+      <i class="material-icons left">chevron_left</i>Previous
+    </a>
+    {% else %}
+    <span class="btn btn-pill small disabled">Previous</span>
+    {% endif %}
 
-      <div class="center-row" style="margin-top: 24px;">
-        <a href="{{ url_for('random_game') }}" class="btn btn-pill">Another random game</a>
-      </div>
+    {% if nr < rolled|length - 1 %}
+    <a href="{{ url_for('game_page', game_id=rolled[nr + 1], nr=nr + 1) }}" class="btn btn-pill btn-pill-outline small">
+      Next<i class="material-icons right">chevron_right</i>
+    </a>
+    {% else %}
+    <span class="btn btn-pill small disabled">Next</span>
+    {% endif %}
+  </div>
+  {% endif %}
 
-    </div>
+  <div class="center-row" style="margin-top: 24px;">
+    <a href="{{ url_for('random_game') }}" class="btn btn-pill">
+      <i class="material-icons left">casino</i>{% if nr is not none %}Roll again{% else %}Random game{% endif %}
+    </a>
+  </div>
 
-    <!--JavaScript at end of body for optimized loading-->
-    <script type="text/javascript" src="{{ url_for('static', filename='js/materialize.min.js') }}"></script>
-  </body>
-</html>
+</div>
+{% endblock %}
