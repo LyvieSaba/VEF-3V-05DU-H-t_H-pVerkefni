@@ -11,7 +11,7 @@
   </div>
 
   <!-- Categories: one playing card for each category in the database -->
-  <h5 class="section-title">Categories</h5>
+  <h5 class="section-title">{{ t("Categories", "Flokkar") }}</h5>
   <div class="card-fan">
     {% for category in categories %}
     <a href="{{ url_for('search', flokkur=category) }}">
@@ -22,71 +22,71 @@
 
   <!-- Random: opens one random game -->
   <div class="center-row">
-    <a href="{{ url_for('random_game') }}" class="btn btn-pill">Random</a>
+    <a href="{{ url_for('random_game') }}" class="btn btn-pill">{{ t("Random", "Handahóf") }}</a>
   </div>
 
   <!-- Filters: sends the choices to the results page /leit. Empty boxes are ignored -->
-  <h5 class="section-title">Filters</h5>
+  <h5 class="section-title">{{ t("Filters", "Síur") }}</h5>
   <form action="{{ url_for('search') }}" method="get" class="panel">
 
     <div class="input-field">
       <input id="q" name="q" type="text">
-      <label for="q">Game name (optional)</label>
+      <label for="q">{{ t("Game name (optional)", "Nafn spils (valfrjálst)") }}</label>
     </div>
 
     <div class="two-cols">
       <div class="input-field">
         <input id="players" name="players" type="number" min="1" max="20">
-        <label for="players">Players</label>
+        <label for="players">{{ t("Players", "Leikmenn") }}</label>
       </div>
       <div class="input-field">
         <input id="aldur" name="aldur" type="number" min="1" max="99">
-        <label for="aldur">Youngest player's age</label>
+        <label for="aldur">{{ t("Youngest player's age", "Aldur yngsta leikmanns") }}</label>
       </div>
     </div>
 
     <!-- Playtime range: from - to (minutes) -->
-    <p class="filter-label">Playtime (minutes)</p>
+    <p class="filter-label">{{ t("Playtime (minutes)", "Spilatími (mínútur)") }}</p>
     <div class="two-cols">
       <div class="input-field no-top">
-        <input id="min_time" name="min_time" type="number" min="1" placeholder="From">
+        <input id="min_time" name="min_time" type="number" min="1" placeholder="{{ t('From', 'Frá') }}">
       </div>
       <div class="input-field no-top">
-        <input id="time" name="time" type="number" min="1" placeholder="To">
+        <input id="time" name="time" type="number" min="1" placeholder="{{ t('To', 'Til') }}">
       </div>
     </div>
 
     <!-- Category: a dropdown with the categories from the database -->
-    <p class="filter-label">Category</p>
+    <p class="filter-label">{{ t("Category", "Flokkur") }}</p>
     <select name="flokkur" class="browser-default">
-      <option value="">All categories</option>
+      <option value="">{{ t("All categories", "Allir flokkar") }}</option>
       {% for category in categories %}
       <option value="{{ category }}">{{ category }}</option>
       {% endfor %}
     </select>
 
     <!-- Difficulty: pick one (Any = no filter) -->
-    <p class="filter-label">Difficulty</p>
+    <p class="filter-label">{{ t("Difficulty", "Erfiðleiki") }}</p>
     <div class="radio-row">
-      <label><input name="erfidleiki" type="radio" value="" checked><span>Any</span></label>
-      <label><input name="erfidleiki" type="radio" value="1"><span>Easy</span></label>
-      <label><input name="erfidleiki" type="radio" value="2"><span>Medium</span></label>
-      <label><input name="erfidleiki" type="radio" value="3"><span>Hard</span></label>
+      <label><input name="erfidleiki" type="radio" value="" checked><span>{{ t("Any", "Allt") }}</span></label>
+      <label><input name="erfidleiki" type="radio" value="1"><span>{{ t("Easy", "Auðvelt") }}</span></label>
+      <label><input name="erfidleiki" type="radio" value="2"><span>{{ t("Medium", "Miðlungs") }}</span></label>
+      <label><input name="erfidleiki" type="radio" value="3"><span>{{ t("Hard", "Erfitt") }}</span></label>
     </div>
 
     <!-- Sort the results -->
-    <p class="filter-label">Sort by</p>
+    <p class="filter-label">{{ t("Sort by", "Raða eftir") }}</p>
     <select name="rada" class="browser-default">
-      <option value="">Default</option>
-      <option value="nafn">Name (A-Z)</option>
-      <option value="stutt">Shortest first</option>
-      <option value="langt">Longest first</option>
-      <option value="audvelt">Easiest first</option>
+      <option value="">{{ t("Default", "Sjálfgefið") }}</option>
+      <option value="nafn">{{ t("Name (A-Z)", "Nafni (A-Ö)") }}</option>
+      <option value="stutt">{{ t("Shortest first", "Styst fyrst") }}</option>
+      <option value="langt">{{ t("Longest first", "Lengst fyrst") }}</option>
+      <option value="audvelt">{{ t("Easiest first", "Auðveldast fyrst") }}</option>
     </select>
 
-    <button class="btn btn-pill full-width" type="submit" style="margin-top: 24px;">Search</button>
+    <button class="btn btn-pill full-width" type="submit" style="margin-top: 24px;">{{ t("Search", "Leita") }}</button>
     <div class="center-row">
-      <button class="btn-flat" type="reset">Reset filters</button>
+      <button class="btn-flat" type="reset">{{ t("Reset filters", "Hreinsa síur") }}</button>
     </div>
   </form>
 

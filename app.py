@@ -1,9 +1,4 @@
-<<<<<<< HEAD
-from flask import Flask, request, abort, render_template, redirect, url_for, jsonify
-from datetime import datetime
-=======
 from flask import Flask, request, abort, render_template, redirect, url_for, jsonify, session
->>>>>>> 885ce754b05f07a76d801acca970932a0e6d494b
 
 from models import db, Game as GameRow, Rule
 from games import GameLibrary, SAMPLE_GAMES
@@ -60,6 +55,25 @@ def search_from_url(library):
     )
 
 
+# --- Language (English / Icelandic) ---
+@app.context_processor
+def add_language():
+    # Gives every template lang ("en" or "is") and t(english, icelandic),
+    # which picks the text in the language the user chose. English is the default.
+    lang = session.get("lang", "en")
+
+    def t(english, icelandic):
+        return english if lang == "en" else icelandic
+
+    return {"t": t, "lang": lang}
+
+
+@app.route("/tungumal")
+def switch_language():
+    # The language button: flips English <-> Icelandic and goes back to the same page
+    session["lang"] = "is" if session.get("lang", "en") == "en" else "en"
+    return redirect(request.referrer or url_for("index"))
+
 # --- Pages (HTML) ---
 @app.route("/")
 def index():
@@ -96,11 +110,6 @@ def game_page(game_id):
 
 @app.route("/handahof")
 def random_game():
-<<<<<<< HEAD
-    
-    picked = get_library().random_game()
-    return redirect(url_for("game_page", game_id=picked.id))
-=======
     # Picks a random game, remembers it, and sends the user to its page
     rolled = session.get("rolled", [])
     last_id = rolled[-1] if rolled else None
@@ -110,7 +119,6 @@ def random_game():
     session["rolled"] = rolled[-20:]  # remember the last 20 rolls
     nr = len(session["rolled"]) - 1
     return redirect(url_for("game_page", game_id=picked.id, nr=nr))
->>>>>>> 885ce754b05f07a76d801acca970932a0e6d494b
 
 # --- Error pages ---
 @app.errorhandler(404)
@@ -147,9 +155,5 @@ def not_found(e):
 
 
 if __name__ == "__main__":
-<<<<<<< HEAD
-    app.run(debug=True, host="0.0.0.0")
-=======
     app.run(debug=True)
  
->>>>>>> 885ce754b05f07a76d801acca970932a0e6d494b

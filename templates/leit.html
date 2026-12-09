@@ -1,21 +1,21 @@
 {% extends "layout.html" %}
 {# Results page. app.py (search route) sends the matching games from the database as "games" #}
 
-{% block title %}Results - Spilasida{% endblock %}
+{% block title %}{{ t("Results", "Niðurstöður") }} - Spilasida{% endblock %}
 
 {% block content %}
 <div class="app">
 
   <!-- Back button: goes back to the home page with categories and filters -->
   <div class="topbar">
-    <a href="{{ url_for('index') }}" class="back-link"><i class="material-icons">chevron_left</i>Back</a>
+    <a href="{{ url_for('index') }}" class="back-link"><i class="material-icons">chevron_left</i>{{ t("Back", "Til baka") }}</a>
   </div>
 
   <div class="results-head">
-    <h4>Results ({{ games|length }})</h4>
+    <h4>{{ t("Results", "Niðurstöður") }} ({{ games|length }})</h4>
     <!-- Shuffle: same search again, but the games come in a new random order -->
     <a href="{{ url_for('search', **dict(request.args, blanda=1)) }}" class="btn btn-pill btn-pill-outline small">
-      <i class="material-icons left" style="margin-right: 4px;">autorenew</i>Shuffle
+      <i class="material-icons left" style="margin-right: 4px;">autorenew</i>{{ t("Shuffle", "Stokka") }}
     </a>
   </div>
 
@@ -33,8 +33,8 @@
     <a href="{{ url_for('game_page', game_id=game.id) }}" class="game-tile">
       <div class="name">{{ game.name }}</div>
       <div class="info">
-        {{ game.min_players }}–{{ game.max_players }} players<br>
-        {{ game.minutes }} min · {{ game.difficulty_name() }}<br>
+        {{ game.min_players }}–{{ game.max_players }} {{ t("players", "leikmenn") }}<br>
+        {{ game.minutes }} {{ t("min", "mín") }} · {{ t(game.difficulty_name(), ["", "Auðvelt", "Miðlungs", "Erfitt"][game.difficulty]) }}<br>
         {{ game.category }} · {{ game.min_age }}+
       </div>
     </a>
@@ -42,7 +42,7 @@
   </div>
 
   {% if not games %}
-  <p>No games found. <a href="{{ url_for('index') }}">Try other filters</a></p>
+  <p>{{ t("No games found.", "Engin spil fundust.") }} <a href="{{ url_for('index') }}">{{ t("Try other filters", "Prófaðu aðrar síur") }}</a></p>
   {% endif %}
 
 </div>

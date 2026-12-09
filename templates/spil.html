@@ -8,9 +8,9 @@
 
   <!-- Top bar: Menu always goes to the home page with categories and filters -->
   <div class="topbar">
-    <a href="{{ url_for('index') }}" class="back-link"><i class="material-icons">chevron_left</i>Menu</a>
+    <a href="{{ url_for('index') }}" class="back-link"><i class="material-icons">chevron_left</i>{{ t("Menu", "Valmynd") }}</a>
     {% if nr is not none %}
-    <span class="roll-count">Roll {{ nr + 1 }} of {{ rolled|length }}</span>
+    <span class="roll-count">{{ t("Roll", "Kast") }} {{ nr + 1 }} / {{ rolled|length }}</span>
     {% endif %}
   </div>
 
@@ -18,14 +18,15 @@
 
   <!-- Facts about the game -->
   <p class="facts">
-    {{ game.min_players }}–{{ game.max_players }} players · {{ game.minutes }} min ·
-    {{ game.difficulty_name() }} · Age {{ game.min_age }}+ ·
+    {{ game.min_players }}–{{ game.max_players }} {{ t("players", "leikmenn") }} · {{ game.minutes }} {{ t("min", "mín") }} ·
+    {{ t(game.difficulty_name(), ["", "Auðvelt", "Miðlungs", "Erfitt"][game.difficulty]) }} · {{ t("Age", "Aldur") }} {{ game.min_age }}+ ·
     <a href="{{ url_for('search', flokkur=game.category) }}">{{ game.category }}</a>
   </p>
 
   <!-- The rules, numbered 1, 2, 3... -->
   <div class="panel">
-    <h5 class="section-title" style="margin-top: 12px;">Rules</h5>
+    <h5 class="section-title" style="margin-top: 12px;">{{ t("Rules", "Reglur") }}</h5>
+    {% if lang == "en" %}<p class="grey-text">The rules are only in Icelandic for now.</p>{% endif %}
     <ol class="rules-list">
       {% for step in game.rules %}
       <li>{{ step }}</li>
@@ -38,25 +39,25 @@
   <div class="roll-nav">
     {% if nr > 0 %}
     <a href="{{ url_for('game_page', game_id=rolled[nr - 1], nr=nr - 1) }}" class="btn btn-pill btn-pill-outline small">
-      <i class="material-icons left">chevron_left</i>Previous
+      <i class="material-icons left">chevron_left</i>{{ t("Previous", "Fyrra") }}
     </a>
     {% else %}
-    <span class="btn btn-pill small disabled">Previous</span>
+    <span class="btn btn-pill small disabled">{{ t("Previous", "Fyrra") }}</span>
     {% endif %}
 
     {% if nr < rolled|length - 1 %}
     <a href="{{ url_for('game_page', game_id=rolled[nr + 1], nr=nr + 1) }}" class="btn btn-pill btn-pill-outline small">
-      Next<i class="material-icons right">chevron_right</i>
+      {{ t("Next", "Næsta") }}<i class="material-icons right">chevron_right</i>
     </a>
     {% else %}
-    <span class="btn btn-pill small disabled">Next</span>
+    <span class="btn btn-pill small disabled">{{ t("Next", "Næsta") }}</span>
     {% endif %}
   </div>
   {% endif %}
 
   <div class="center-row" style="margin-top: 24px;">
     <a href="{{ url_for('random_game') }}" class="btn btn-pill">
-      <i class="material-icons left">casino</i>{% if nr is not none %}Roll again{% else %}Random game{% endif %}
+      <i class="material-icons left">casino</i>{% if nr is not none %}{{ t("Roll again", "Kasta aftur") }}{% else %}{{ t("Random game", "Handahófsspil") }}{% endif %}
     </a>
   </div>
 
